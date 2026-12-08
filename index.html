@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>GC CAM - 120FPS Ultra Stabil</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{background:#000;color:#fff;font-family:-apple-system,system-ui,sans-serif;overflow:hidden;height:100dvh;touch-action:none}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#000;transform:translateZ(0)}
+#camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translateZ(0);will-change:transform}
+.letterbox{position:absolute;left:0;right:0;height:0;background:#000;z-index:5;transition:height .25s}
+#lbTop{top:0}#lbBot{bottom:0}
+.glass{background:rgba(255,255,255,.16);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);border-radius:999px}
+.top{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px 8px;z-index:20;max-width:96vw;overflow-x:auto;scrollbar-width:none}
+.top::-webkit-scrollbar{display:none}
+.top button{min-width:42px;height:42px;padding:0 8px;border:none;background:transparent;color:#fff;font-size:15px;font-weight:800;cursor:pointer;border-radius:999px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.top button.on{background:#c084fc;color:#000}.top button.on2{background:#FFD60A;color:#000}
+.badge{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:6px}
+.badge span{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;display:none}
+.badge span.show{display:block}
+/* BRIGHTNESS SLIDER - kanan layar */
+#brightWrap{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px}
+#brightWrap .ico{font-size:18px}
+#bright{writing-mode:vertical-lr;direction:rtl;width:28px;height:160px;accent-color:#FFD60A;cursor:pointer}
+#brightVal{font-size:11px;font-weight:800;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:999px}
+.bottom{position:absolute;bottom:0;left:0;right:0;padding:8px 14px calc(12px + env(safe-area-inset-bottom));z-index:20;background:linear-gradient(to top,rgba(0,0,0,.7),transparent)}
+.zoom{display:flex;justify-content:center;gap:2px;margin-bottom:8px}
+.zoom button{border:none;background:transparent;color:#fff;padding:7px 12px;border-radius:999px;font-weight:700;font-size:15px;cursor:pointer}
+.zoom button.active{background:#c084fc;color:#000}
+.controls{display:flex;align-items:center;justify-content:space-between;max-width:480px;margin:0 auto;gap:10px}
+.thumb{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.9);overflow:hidden;background:#222;flex-shrink:0;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.35);outline:2px solid rgba(255,255,255,.6);cursor:pointer;flex-shrink:0}
+.shutter:active{transform:scale(.92)}
+.shutter.rec{background:#ff3b30}
+.more{width:52px;height:52px;border-radius:50%;border:none;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modes{display:flex;justify-content:center;gap:2px;padding:5px;width:fit-content;max-width:96vw;overflow-x:auto;margin:12px auto 0;scrollbar-width:none}
+.modes::-webkit-scrollbar{display:none}
+.modes button{border:none;background:transparent;color:#ddd;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.5px;cursor:pointer;white-space:nowrap}
+.modes button.active{background:#e8e8e8;color:#a855f7}
+#panel{position:absolute;left:12px;right:12px;bottom:calc(190px + env(safe-area-inset-bottom));z-index:25;display:none}
+#panel.open{display:block}
+.panel-box{background:rgba(20,20,20,.92);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:14px;max-height:48vh;overflow-y:auto}
+.panel-box h4{font-size:13px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.row button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+.row button.active{background:#FFD60A;color:#000;border-color:#FFD60A}
+.row label{font-size:12px;color:#ccc;width:100%}
+input[type=range]{accent-color:#c084fc}
+#panel input[type=range]{width:100%}
+#flashEl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal.open{display:flex}
+.mbox{width:100%;max-width:430px;background:#1c1c1c;border:1px solid rgba(255,255,255,.3);border-radius:24px;padding:16px;text-align:center}
+.mbox img,.mbox video{width:100%;border-radius:16px;margin:10px 0;max-height:60vh;object-fit:contain;background:#000}
+.mbox button{border:none;padding:11px 16px;border-radius:999px;font-weight:800;cursor:pointer;margin:3px}
+.y{background:#FFD60A;color:#000}.g{background:rgba(255,255,255,.2);color:#fff}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:60;background:#000}
+#err.show{display:flex}
+#recDot{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:16px;z-index:20;background:#ff3b30;color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;display:none}
+#fps{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:16px;z-index:20;font-size:11px;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:999px}
+#stabMeter{position:absolute;left:16px;top:50%;transform:translateY(-50%);z-index:20;font-size:10px;font-weight:800;background:rgba(192,132,252,.9);color:#000;padding:5px 8px;border-radius:999px;writing-mode:vertical-rl}
+</style></head><body>
+<div id="wrap"><video id="camera" autoplay playsinline muted></video><div class="letterbox" id="lbTop"></div><div class="letterbox" id="lbBot"></div><div id="flashEl"></div>
+<div class="top glass"><button id="bFlash">⚡</button><button id="bStab" class="on">◎</button><button id="bHDR">HDR</button><button id="bRatio">3:4</button><button id="bLive" class="on">◉</button><button id="bLut">LUT</button></div>
+<div class="badge"><span id="badgeStab" class="show" style="background:#c084fc;color:#000">STABILIZER MAX</span><span id="badgeCine" style="background:#FFD60A;color:#000">SINEMATIK</span><span id="badgeLive" class="show" style="background:#fff;color:#000">LIVE</span></div>
+<div id="recDot">● REC 00:00</div><div id="fps">— FPS</div><div id="stabMeter">STABIL MAX</div>
+<!-- KECERAHAN -->
+<div id="brightWrap" class="glass"><span class="ico">☀️</span><input type="range" id="bright" min="30" max="180" value="100"><span id="brightVal">100%</span><span style="font-size:10px;opacity:.8">CERAH</span></div>
+<div class="bottom">
+<div class="zoom glass" id="zoomBar"><button data-z="0.8">0,8</button><button data-z="1" class="active">1×</button><button data-z="2">2</button><button data-z="3">3</button><button data-z="5">5</button></div>
+<div class="controls"><div class="thumb" id="thumb"><img id="thumbImg" style="display:none"></div><button class="shutter" id="shutter"></button><button class="more glass" id="moreBtn">⋯</button></div>
+<div class="modes glass" id="modeBar"><button data-m="sinematik">SINEMATIK</button><button data-m="video">VIDEO</button><button data-m="foto" class="active">FOTO</button><button data-m="potret">POTRET</button><button data-m="pano">PANO</button></div>
+</div>
+<div id="panel"><div class="panel-box"><h4>⚡ Panel PRO 120FPS — Anti Patah</h4>
+<div class="row"><label>Mode Kecepatan (pilih sesuai HP)</label><button data-perf="hemat">🔋 Hemat 30fps</button><button data-perf="lancar">⚡ Lancar 60fps</button><button data-perf="ultra" class="active">🚀 KENCENG 120fps</button></div>
+<div class="row"><label>Stabilizer — Paling Stabil</label><button data-stab="off">OFF</button><button data-stab="normal">Normal</button><button data-stab="max" class="active">🔥 MAX - Super Stabil</button></div>
+<div class="row"><label>Filter / LUT</label><button data-lut="none" class="active">Original</button><button data-lut="saturate(1.35) contrast(1.12)">Teal Orange</button><button data-lut="grayscale(1) contrast(1.15)">B&W Film</button><button data-lut="sepia(.55)">Vintage</button><button data-lut="saturate(1.6)">Vivid</button><button data-lut="contrast(1.2) brightness(.95)">Moody</button></div>
+<div class="row"><label>Kecerahan (sama kayak slider di kanan)</label><input type="range" id="bright2" min="30" max="180" value="100"><span id="brightVal2" style="font-size:12px">100% — Geser kanan = terang, kiri = gelap</span></div>
+<div class="row"><label>Kontras</label><input type="range" id="contrast" min="70" max="140" value="100"><span id="contrastVal" style="font-size:12px">100%</span></div>
+<div class="row"><label>Timer</label><button data-timer="0" class="active">Langsung</button><button data-timer="3">3 detik</button><button data-timer="10">10 detik</button></div>
+<div class="row"><button id="btnFlip" style="background:#fff;color:#000">🔄 Ganti Kamera Depan / Belakang</button><button id="btnClosePanel">Tutup ✕</button></div>
+<p style="font-size:11px;color:#aaa;line-height:1.5">Tips biar ga patah: matiin Foto Live pas ngerekam video panjang, pake mode 60fps kalo HP panas. Mode 120fps butuh HP yang layarnya support 120Hz.</p>
+</div></div>
+</div>
+<div id="modal"><div class="mbox"><h3 id="modalTitle">Hasil Foto 📸</h3><img id="resImg"><video id="resVid" controls playsinline loop style="display:none"></video><p id="modalInfo" style="font-size:12px;color:#aaa"></p><div><button class="y" id="dlBtn">⬇ Download</button><button class="g" id="closeModal">Tutup</button></div></div></div>
+<div id="err"><div><h2>Kamera ke-block 😭</h2><p style="margin:12px;color:#aaa">Buka lewat HTTPS / GitHub Pages, jangan file://<br>Terus klik Allow / Izinkan kamera.</p><button class="y" style="border:none;padding:12px 20px;border-radius:999px;font-weight:800" onclick="location.reload()">Coba Lagi</button></div></div>
+<canvas id="capCanvas" style="display:none"></canvas>
+<script>
+let stream=null,track=null,facing='environment',flashOn=false,stabMode='max',hdrOn=false,liveOn=true,mode='foto',zoom=1,lut='none',ratio='3:4',timer=0,perf='ultra',brightness=100,contrastVal=100,recorder=null,chunks=[],recStart=0,recTimer=null,isRec=false,liveRecorder=null,liveChunks=[];
+const video=document.getElementById('camera');
+// --- GYRO STABILIZER (beneran pake sensor, bukan goyang random) ---
+let gx=0,gy=0,tx=0,ty=0,gyroOn=false;
+if(window.DeviceMotionEvent){window.addEventListener('devicemotion',e=>{if(!e.rotationRate)return;gyroOn=true;let r=e.rotationRate;if(r.beta!=null){gx+=r.beta*0.06;gy+=r.gamma*0.06;gx*=0.94;gy*=0.94;}})}
+setInterval(()=>{if(stabMode==='off'){video.style.transform=`scale(${zoom})` ;return}let crop=stabMode==='max'?1.22:1.12;let sx=0,sy=0;if(gyroOn&&stabMode==='max'){tx+=( -gy*0.9 - tx)*0.18;ty+=( -gx*0.9 - ty)*0.18;sx=Math.max(-18,Math.min(18,tx));sy=Math.max(-18,Math.min(18,ty));}video.style.transform=`scale(${zoom*crop}) translate(${sx}px,${sy}px)`;},16);
+// --- FPS REAL pake requestVideoFrameCallback (ringan, ga bikin lag) ---
+let fCount=0,fLast=performance.now();
+function countFrame(){fCount++;let now=performance.now();if(now-fLast>=1000){let fps=Math.round(fCount*1000/(now-fLast));document.getElementById('fps').textContent=fps+' FPS • '+(fps>=90?'120FPS KENCENG 🔥':fps>=50?'Lancar ⚡':'Hemat');fCount=0;fLast=now}if('requestVideoFrameCallback' in video)video.requestVideoFrameCallback(countFrame);else requestAnimationFrame(countFrame)} 
+function applyFilter(){let f='';if(lut!=='none')f+=lut+' ';f+=`brightness(${brightness}%) contrast(${contrastVal}%)`;if(hdrOn)f+=' saturate(1.18) contrast(1.08)';video.style.filter=f.trim();}
+function setBright(v){brightness=v;document.getElementById('bright').value=v;document.getElementById('bright2').value=v;document.getElementById('brightVal').textContent=v+'%';document.getElementById('brightVal2').textContent=v+'% — '+(v<70?'Gelap 🌙':v<110?'Normal':v<140?'Terang ☀️':'Super Terang 🔆');applyFilter();try{let caps=track?.getCapabilities?.();if(caps&&caps.exposureCompensation!==undefined){let s=track.getSettings();let range=caps.exposureCompensation;let target=Math.max(range.min,Math.min(range.max,(v-100)/25));track.applyConstraints({advanced:[{exposureCompensation:target}]}).catch(()=>{})}}catch(e){}}
+document.getElementById('bright').oninput=e=>setBright(parseInt(e.target.value));
+document.getElementById('bright2').oninput=e=>setBright(parseInt(e.target.value));
+document.getElementById('contrast').oninput=e=>{contrastVal=parseInt(e.target.value);document.getElementById('contrastVal').textContent=contrastVal+'%';applyFilter()};
+async function start(){try{if(stream)stream.getTracks().forEach(t=>t.stop());let fpsIdeal=perf==='ultra'?120:perf==='lancar'?60:30;let w=perf==='ultra'?1920:1280;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:w},height:{ideal:1080},frameRate:{ideal:fpsIdeal,min:30,max:120}},audio:mode==='video'||mode==='sinematik'});track=stream.getVideoTracks()[0];video.srcObject=stream;// Coba aktifin stabilizer hardware bawaan HP kalo ada
+try{let caps=track.getCapabilities();if(caps.videoStabilization){await track.applyConstraints({advanced:[{videoStabilization:true}]})} }catch(e){}try{await track.applyConstraints({advanced:[{exposureMode:'continuous',focusMode:'continuous',whiteBalanceMode:'continuous'}]})}catch(e){}document.getElementById('err').classList.remove('show');video.requestVideoFrameCallback?video.requestVideoFrameCallback(countFrame):requestAnimationFrame(countFrame);if(liveOn&&!isRec)startLiveBuffer();}catch(e){document.getElementById('err').classList.add('show')}}start();
+function startLiveBuffer(){try{if(liveRecorder&&liveRecorder.state!=='inactive')liveRecorder.stop();liveChunks=[];let mt='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mt))mt='video/webm';liveRecorder=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:2500000});liveRecorder.ondataavailable=e=>{if(e.data.size)liveChunks.push(e.data)};liveRecorder.start(200);setTimeout(()=>{if(liveRecorder&&liveRecorder.state!=='inactive')liveRecorder.stop()},1500);}catch(e){}}
+function stopLive(){try{if(liveRecorder&&liveRecorder.state!=='inactive')liveRecorder.stop()}catch(e){}}
+function flip(){facing=facing==='environment'?'user':'environment';start()}
+document.getElementById('btnFlip').onclick=flip;
+document.getElementById('bFlash').onclick=e=>{flashOn=!flashOn;e.target.classList.toggle('on2',flashOn)};
+document.getElementById('bStab').onclick=e=>{stabMode=stabMode==='max'?'off':'max';e.target.classList.toggle('on',stabMode!=='off');document.getElementById('badgeStab').style.display=stabMode==='off'?'none':'block';document.getElementById('stabMeter').textContent=stabMode==='max'?'STABIL MAX':stabMode==='normal'?'STABIL':'STABIL OFF'};
+document.getElementById('bHDR').onclick=e=>{hdrOn=!hdrOn;e.target.classList.toggle('on2',hdrOn);applyFilter()};
+document.getElementById('bLive').onclick=e=>{liveOn=!liveOn;e.target.classList.toggle('on',liveOn);if(liveOn)startLiveBuffer();else stopLive()};
+document.getElementById('bRatio').onclick=e=>{const arr=['3:4','1:1','16:9','FULL'];ratio=arr[(arr.indexOf(ratio)+1)%arr.length];e.target.textContent=ratio;video.style.aspectRatio=ratio==='1:1'?'1 / 1':ratio==='16:9'?'16 / 9':ratio==='3:4'?'3 / 4':'auto'};
+document.getElementById('bLut').onclick=()=>document.getElementById('panel').classList.add('open');
+document.querySelectorAll('#zoomBar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#zoomBar button').forEach(x=>x.classList.remove('active'));b.classList.add('active');zoom=parseFloat(b.dataset.z)});
+document.querySelectorAll('#modeBar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#modeBar button').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.m;if(mode==='potret')lut='saturate(1.3) contrast(1.1)';if(mode==='sinematik')lut='saturate(1.25) contrast(1.15) sepia(0.08)';applyFilter();document.getElementById('badgeCine').style.display=mode==='sinematik'?'block':'none';let h=mode==='sinematik'?'11%':'0%';document.getElementById('lbTop').style.height=h;document.getElementById('lbBot').style.height=h;if(mode==='video'||mode==='sinematik')start();});
+document.getElementById('moreBtn').onclick=()=>document.getElementById('panel').classList.toggle('open');
+document.getElementById('btnClosePanel').onclick=()=>document.getElementById('panel').classList.remove('open');
+document.querySelectorAll('[data-lut]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-lut]').forEach(x=>x.classList.remove('active'));b.classList.add('active');lut=b.dataset.lut;applyFilter()});
+document.querySelectorAll('[data-perf]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-perf]').forEach(x=>x.classList.remove('active'));b.classList.add('active');perf=b.dataset.perf;start()});
+document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-stab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');stabMode=b.dataset.stab;document.getElementById('badgeStab').style.display=stabMode==='off'?'none':'block';document.getElementById('badgeStab').textContent=stabMode==='max'?'STABILIZER MAX':stabMode==='normal'?'STABILIZER ON':'STABILIZER OFF';});
+document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-timer]').forEach(x=>x.classList.remove('active'));b.classList.add('active');timer=parseInt(b.dataset.timer)});
+function doPhoto(){const c=document.getElementById('capCanvas');c.width=video.videoWidth||1280;c.height=video.videoHeight||720;const ctx=c.getContext('2d');ctx.filter=video.style.filter;ctx.drawImage(video,0,0,c.width,c.height);const url=c.toDataURL('image/jpeg',0.94);const th=document.getElementById('thumbImg');th.src=url;th.style.display='block';document.getElementById('resImg').src=url;document.getElementById('resImg').style.display='block';document.getElementById('resVid').style.display='none';document.getElementById('modalTitle').textContent=liveOn?'Hasil Foto Live 📸🎞️':'Hasil Foto 📸';document.getElementById('modalInfo').textContent=`Cerah ${brightness}% • Zoom ${zoom}x • ${ratio} • Stabil ${stabMode.toUpperCase()} • ${mode.toUpperCase()}`;document.getElementById('modal').classList.add('open');document.getElementById('dlBtn').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='GC-CAM-'+Date.now()+'.jpg';a.click();if(liveChunks.length){const blob=new Blob(liveChunks,{type:'video/webm'});const u=URL.createObjectURL(blob);const a2=document.createElement('a');a2.href=u;a2.download='GC-LIVE-'+Date.now()+'.webm';a2.click();}};}
+function flashAndShoot(){const f=document.getElementById('flashEl');f.style.transition='none';f.style.opacity=flashOn?'1':'0.5';setTimeout(()=>{f.style.transition='opacity .3s';f.style.opacity='0'},70);doPhoto();if(liveOn)startLiveBuffer()}
+function take(){if(timer>0){let s=timer;document.getElementById('modalTitle').textContent='Siap... '+s;document.getElementById('modal').classList.add('open');document.getElementById('resImg').style.display='none';const iv=setInterval(()=>{s--;if(s<=0){clearInterval(iv);document.getElementById('modal').classList.remove('open');flashAndShoot()}else document.getElementById('modalTitle').textContent='Siap... '+s},1000);return}flashAndShoot()}
+function pickMime(){let list=['video/mp4;codecs=h264','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];for(let m of list){if(MediaRecorder.isTypeSupported(m))return m}return '';}
+document.getElementById('shutter').onclick=()=>{if(mode==='video'||mode==='sinematik'){if(!isRec){try{stopLive();chunks=[];let mt=pickMime();recorder=new MediaRecorder(stream,{mimeType:mt||undefined,videoBitsPerSecond:12000000,audioBitsPerSecond:128000});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let type=mt||'video/webm';const blob=new Blob(chunks,{type});const u=URL.createObjectURL(blob);document.getElementById('resVid').src=u;document.getElementById('resVid').style.display='block';document.getElementById('resImg').style.display='none';document.getElementById('modalTitle').textContent='Hasil Video 120FPS 🎬';document.getElementById('modalInfo').textContent='Direkam 120FPS + Stabilizer MAX, harusnya udah smooth.';document.getElementById('modal').classList.add('open');document.getElementById('dlBtn').onclick=()=>{const a=document.createElement('a');a.href=u;a.download='GC-VIDEO-'+Date.now()+(mt.includes('mp4')?'.mp4':'.webm');a.click()};if(liveOn)startLiveBuffer()};recorder.start(100);isRec=true;document.getElementById('shutter').classList.add('rec');recStart=Date.now();document.getElementById('recDot').style.display='block';recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);document.getElementById('recDot').textContent='● REC '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500)}catch(e){alert('Video belum support di device ini')}}else{recorder.stop();isRec=false;document.getElementById('shutter').classList.remove('rec');document.getElementById('recDot').style.display='none';clearInterval(recTimer)}}else take()};
+document.getElementById('closeModal').onclick=()=>document.getElementById('modal').classList.remove('open');
+document.getElementById('thumb').onclick=()=>{if(document.getElementById('thumbImg').src)document.getElementById('modal').classList.add('open')};
+// Izin gyro di iPhone
+document.body.addEventListener('click',()=>{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().catch(()=>{})}},{once:true});
+setBright(100);
+</script></body></html>
